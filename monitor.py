@@ -27,7 +27,11 @@ def get_open_times(date):
         "User-Agent": "Mozilla/5.0",
     })
     with urllib.request.urlopen(req, timeout=20) as r:
-        data = json.load(r)
+        raw = r.read()
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        raise RuntimeError(f"non-JSON response (HTTP {r.status}): {raw[:300]!r}") from None
     if data.get("statusCode") != 1000:
         raise RuntimeError(f"API error: {data}")
     return [t["time"] for t in data["result"]["targetTimes"] if t.get("isEnable")]
