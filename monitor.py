@@ -31,7 +31,10 @@ def get_open_times(date):
     try:
         data = json.loads(raw)
     except ValueError:
-        raise RuntimeError(f"non-JSON response (HTTP {r.status}): {raw[:300]!r}") from None
+        import re
+        title = re.search(rb"<title>(.*?)</title>", raw, re.S)
+        raise RuntimeError(f"non-JSON response (HTTP {r.status}), page title: "
+                           f"{title.group(1).decode(errors='replace').strip() if title else raw[:200]!r}") from None
     if data.get("statusCode") != 1000:
         raise RuntimeError(f"API error: {data}")
     return [t["time"] for t in data["result"]["targetTimes"] if t.get("isEnable")]
